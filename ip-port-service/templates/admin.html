@@ -1,0 +1,620 @@
+{% extends "base.html" %}
+
+{% block title %}Админ-панель - IP & Port Service{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0"><i class="fas fa-cogs me-2"></i>Админ-панель</h2>
+            <div>
+                <span class="badge bg-dark fs-6">
+                    <i class="fas fa-user-shield me-1"></i>Администратор
+                </span>
+            </div>
+        </div>
+        
+        <!-- Статистика -->
+        <div class="row mb-4">
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-start border-primary border-4 shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs fw-bold text-primary text-uppercase mb-1">
+                                    Всего пользователей
+                                </div>
+                                <div class="h5 mb-0 fw-bold text-gray-800">{{ total_users }}</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-users fa-2x text-primary"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-start border-success border-4 shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs fw-bold text-success text-uppercase mb-1">
+                                    Активных
+                                </div>
+                                <div class="h5 mb-0 fw-bold text-gray-800">{{ active_users }}</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-user-check fa-2x text-success"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-start border-info border-4 shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs fw-bold text-info text-uppercase mb-1">
+                                    Использовано портов
+                                </div>
+                                <div class="h5 mb-0 fw-bold text-gray-800">{{ used_ports }} / {{ total_ports }}</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-plug fa-2x text-info"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-start border-warning border-4 shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs fw-bold text-warning text-uppercase mb-1">
+                                    Свободно портов
+                                </div>
+                                <div class="h5 mb-0 fw-bold text-gray-800">{{ total_ports - used_ports }}</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-server fa-2x text-warning"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Пользователи -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-users me-2"></i>Управление пользователями</h5>
+                <span class="badge bg-light text-primary">{{ users|length }} пользователей</span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="usersTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Email</th>
+                                <th>IP адреса</th>
+                                <th>Порт</th>
+                                <th>Дата</th>
+                                <th>Статус</th>
+                                <th>Роль</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>{{ user.id }}</td>
+                                <td>
+                                    <strong>{{ user.email }}</strong>
+                                    {% if user.id == current_user.id %}
+                                    <span class="badge bg-info ms-1">Вы</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div>
+                                        <small class="text-muted">Внешний:</small>
+                                        <span class="badge bg-secondary">{{ user.external_ip }}</span>
+                                    </div>
+                                    <div class="mt-1">
+                                        <small class="text-muted">Внутренний:</small>
+                                        <span class="badge bg-info">{{ user.assigned_ip or '—' }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if user.assigned_port %}
+                                        <span class="badge bg-primary">{{ user.assigned_port }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small>{{ user.registration_date.strftime('%d.%m.%Y') }}</small>
+                                    <br>
+                                    <small class="text-muted">{{ user.registration_date.strftime('%H:%M') }}</small>
+                                </td>
+                                <td>
+                                    {% if user.is_active %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check-circle me-1"></i>Активен
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-times-circle me-1"></i>Неактивен
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if user.is_admin %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-crown me-1"></i>Админ
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">
+                                            <i class="fas fa-user me-1"></i>Пользователь
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        {% if user.is_active and user.id != current_user.id %}
+                                            <a href="{{ url_for('deactivate_user', user_id=user.id) }}" 
+                                               class="btn btn-outline-danger"
+                                               title="Деактивировать"
+                                               onclick="return confirm('Деактивировать пользователя {{ user.email }}?')">
+                                                <i class="fas fa-user-slash"></i>
+                                            </a>
+                                        {% elif not user.is_active %}
+                                            <a href="{{ url_for('activate_user', user_id=user.id) }}" 
+                                               class="btn btn-outline-success"
+                                               title="Активировать"
+                                               onclick="return confirm('Активировать пользователя {{ user.email }}?')">
+                                                <i class="fas fa-user-check"></i>
+                                            </a>
+                                        {% endif %}
+                                        
+                                        {% if user.id != current_user.id %}
+                                            <a href="{{ url_for('reset_user_port', user_id=user.id) }}" 
+                                               class="btn btn-outline-warning"
+                                               title="Выдать новый порт"
+                                               onclick="return confirm('Выдать новый порт пользователю {{ user.email }}?')">
+                                                <i class="fas fa-sync-alt"></i>
+                                            </a>
+                                            
+                                            <button type="button" class="btn btn-outline-info" 
+                                                    onclick="viewUserDetails({{ user.id }})"
+                                                    title="Просмотреть детали">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        {% else %}
+                                            <span class="btn btn-outline-secondary disabled">
+                                                <i class="fas fa-user"></i>
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-3">
+                    <button class="btn btn-outline-primary btn-sm" onclick="exportUsersToCSV()">
+                        <i class="fas fa-download me-1"></i>Экспорт в CSV
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm ms-2" onclick="showUsersJson()">
+                        <i class="fas fa-code me-1"></i>Показать JSON
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Пул портов -->
+        <div class="card shadow">
+            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-server me-2"></i>Пул портов (9000-9999)</h5>
+                <div>
+                    <span class="badge bg-success me-2">Свободно: {{ total_ports - used_ports }}</span>
+                    <span class="badge bg-danger">Занято: {{ used_ports }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar bg-success" style="width: {{ (total_ports - used_ports)/total_ports*100 }}%">
+                            Свободно: {{ total_ports - used_ports }}
+                        </div>
+                        <div class="progress-bar bg-danger" style="width: {{ used_ports/total_ports*100 }}%">
+                            Занято: {{ used_ports }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row" id="portGrid">
+                    {% for port in ports %}
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6 mb-2">
+                        <div class="card port-card {% if port.is_assigned %}border-danger{% else %}border-success{% endif %} 
+                            {% if port.assigned_to == current_user.id %}border-3{% endif %}"
+                             onclick="showPortDetails({{ port.port }})"
+                             style="cursor: pointer;">
+                            <div class="card-body text-center p-2">
+                                <div class="port-number fw-bold">{{ port.port }}</div>
+                                <div class="port-status small">
+                                    {% if port.is_assigned %}
+                                        {% set assigned_user = users|selectattr('id', 'equalto', port.assigned_to)|first %}
+                                        {% if assigned_user %}
+                                            <span class="text-danger">
+                                                <i class="fas fa-user me-1"></i>{{ assigned_user.email|truncate(15) }}
+                                            </span>
+                                            <br>
+                                            <small class="text-muted">
+                                                {{ port.assigned_date.strftime('%d.%m.%Y') if port.assigned_date }}
+                                            </small>
+                                        {% else %}
+                                            <span class="text-danger">Занят</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-success">Свободен</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="mt-3">
+                    <input type="text" class="form-control w-25 d-inline-block" 
+                           placeholder="Поиск порта..." id="portSearch"
+                           onkeyup="searchPorts()">
+                    <button class="btn btn-outline-info btn-sm ms-2" onclick="resetPortSearch()">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно деталей пользователя -->
+<div class="modal fade" id="userDetailsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-user me-2"></i>Детали пользователя</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="userDetailsContent">
+                <!-- Контент будет загружен динамически -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно деталей порта -->
+<div class="modal fade" id="portDetailsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plug me-2"></i>Детали порта</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="portDetailsContent">
+                <!-- Контент будет загружен динамически -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно JSON пользователей -->
+<div class="modal fade" id="usersJsonModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-code me-2"></i>Данные пользователей (JSON)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <pre id="usersJsonContent" class="bg-dark text-light p-3 rounded"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" class="btn btn-primary" onclick="copyUsersJson()">
+                    <i class="fas fa-copy me-2"></i>Копировать
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Инициализация таблицы с сортировкой
+    const table = document.getElementById('usersTable');
+    if (table) {
+        const headers = table.querySelectorAll('th');
+        headers.forEach((header, index) => {
+            if (index < headers.length - 1) { // Последний столбец с действиями не сортируем
+                header.style.cursor = 'pointer';
+                header.addEventListener('click', () => sortTable(index));
+            }
+        });
+    }
+});
+
+function sortTable(columnIndex) {
+    const table = document.getElementById('usersTable');
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    
+    const isAscending = table.getAttribute('data-sort-direction') === 'asc';
+    
+    rows.sort((a, b) => {
+        const aText = a.cells[columnIndex].textContent.trim();
+        const bText = b.cells[columnIndex].textContent.trim();
+        
+        // Пытаемся преобразовать в числа для сортировки по ID и порту
+        const aNum = parseFloat(aText);
+        const bNum = parseFloat(bText);
+        
+        if (!isNaN(aNum) && !isNaN(bNum)) {
+            return isAscending ? aNum - bNum : bNum - aNum;
+        } else {
+            // Сортировка по тексту
+            return isAscending 
+                ? aText.localeCompare(bText) 
+                : bText.localeCompare(aText);
+        }
+    });
+    
+    // Удаляем старые строки
+    while (tbody.firstChild) {
+        tbody.removeChild(tbody.firstChild);
+    }
+    
+    // Добавляем отсортированные строки
+    rows.forEach(row => tbody.appendChild(row));
+    
+    // Меняем направление сортировки
+    table.setAttribute('data-sort-direction', isAscending ? 'desc' : 'asc');
+    
+    // Обновляем индикаторы сортировки в заголовках
+    const headers = table.querySelectorAll('th');
+    headers.forEach((header, index) => {
+        header.innerHTML = header.innerHTML.replace(/ [▲▼]$/, '');
+        if (index === columnIndex) {
+            header.innerHTML += isAscending ? ' ▼' : ' ▲';
+        }
+    });
+}
+
+function viewUserDetails(userId) {
+    const modal = new bootstrap.Modal(document.getElementById('userDetailsModal'));
+    const content = document.getElementById('userDetailsContent');
+    
+    // Ищем пользователя
+    const userRow = document.querySelector(`tr:has(td:first-child:contains("${userId}"))`);
+    if (!userRow) {
+        content.innerHTML = '<div class="alert alert-danger">Пользователь не найден</div>';
+        modal.show();
+        return;
+    }
+    
+    const cells = userRow.cells;
+    const userDetails = `
+        <div class="mb-3">
+            <h6>Основная информация:</h6>
+            <table class="table table-sm">
+                <tr><th>ID:</th><td>${cells[0].textContent}</td></tr>
+                <tr><th>Email:</th><td>${cells[1].textContent}</td></tr>
+                <tr><th>Внешний IP:</th><td>${cells[2].querySelector('.bg-secondary')?.textContent || '—'}</td></tr>
+                <tr><th>Внутренний IP:</th><td>${cells[2].querySelector('.bg-info')?.textContent || '—'}</td></tr>
+                <tr><th>Порт:</th><td>${cells[3].textContent}</td></tr>
+                <tr><th>Дата регистрации:</th><td>${cells[4].textContent}</td></tr>
+                <tr><th>Статус:</th><td>${cells[5].innerHTML}</td></tr>
+                <tr><th>Роль:</th><td>${cells[6].innerHTML}</td></tr>
+            </table>
+        </div>
+        <div class="alert alert-info">
+            <h6><i class="fas fa-info-circle me-2"></i>Доступные действия:</h6>
+            ${cells[7].innerHTML}
+        </div>
+    `;
+    
+    content.innerHTML = userDetails;
+    modal.show();
+}
+
+function showPortDetails(portNumber) {
+    const modal = new bootstrap.Modal(document.getElementById('portDetailsModal'));
+    const content = document.getElementById('portDetailsContent');
+    
+    // Ищем порт в данных
+    const portCard = document.querySelector(`.port-card .port-number:contains("${portNumber}")`).closest('.port-card');
+    const status = portCard.classList.contains('border-danger') ? 'Занят' : 'Свободен';
+    const userEmail = portCard.querySelector('.fa-user')?.parentNode.textContent.trim() || '—';
+    const date = portCard.querySelector('.text-muted')?.textContent.trim() || '—';
+    
+    const portDetails = `
+        <div class="text-center mb-3">
+            <h2 class="text-primary">Порт ${portNumber}</h2>
+            <span class="badge ${status === 'Занят' ? 'bg-danger' : 'bg-success'} fs-6">
+                ${status}
+            </span>
+        </div>
+        
+        <table class="table">
+            <tr><th>Номер порта:</th><td><strong>${portNumber}</strong></td></tr>
+            <tr><th>Статус:</th><td>${status}</td></tr>
+            <tr><th>Пользователь:</th><td>${userEmail}</td></tr>
+            <tr><th>Дата назначения:</th><td>${date}</td></tr>
+            <tr><th>Диапазон:</th><td>9000-9999</td></tr>
+            <tr><th>Тип:</th><td>TCP/UDP</td></tr>
+        </table>
+        
+        <div class="alert alert-warning">
+            <h6><i class="fas fa-exclamation-triangle me-2"></i>Важно:</h6>
+            <p class="mb-0">Этот порт может быть использован для сетевых соединений. Убедитесь, что он правильно сконфигурирован в брандмауэре.</p>
+        </div>
+    `;
+    
+    content.innerHTML = portDetails;
+    modal.show();
+}
+
+function searchPorts() {
+    const searchTerm = document.getElementById('portSearch').value.toLowerCase();
+    const portCards = document.querySelectorAll('.port-card');
+    
+    portCards.forEach(card => {
+        const portNumber = card.querySelector('.port-number').textContent;
+        const portStatus = card.querySelector('.port-status').textContent.toLowerCase();
+        
+        if (portNumber.includes(searchTerm) || portStatus.includes(searchTerm)) {
+            card.parentElement.style.display = 'block';
+        } else {
+            card.parentElement.style.display = 'none';
+        }
+    });
+}
+
+function resetPortSearch() {
+    document.getElementById('portSearch').value = '';
+    const portCards = document.querySelectorAll('.port-card');
+    portCards.forEach(card => {
+        card.parentElement.style.display = 'block';
+    });
+}
+
+function exportUsersToCSV() {
+    let csv = 'ID,Email,Внешний IP,Внутренний IP,Порт,Дата регистрации,Статус,Роль\n';
+    
+    const rows = document.querySelectorAll('#usersTable tbody tr');
+    rows.forEach(row => {
+        const cells = row.cells;
+        const rowData = [
+            cells[0].textContent.trim(),
+            cells[1].textContent.trim().replace(/,/g, ';'), // Заменяем запятые в email
+            cells[2].querySelector('.bg-secondary')?.textContent.trim() || '',
+            cells[2].querySelector('.bg-info')?.textContent.trim() || '',
+            cells[3].textContent.trim(),
+            cells[4].textContent.trim().replace(/\n/g, ' '),
+            cells[5].textContent.trim(),
+            cells[6].textContent.trim()
+        ];
+        csv += rowData.join(',') + '\n';
+    });
+    
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'users_export.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+    
+    showToast('Экспорт завершен! Файл скачивается...', 'success');
+}
+
+function showUsersJson() {
+    const users = [];
+    const rows = document.querySelectorAll('#usersTable tbody tr');
+    
+    rows.forEach(row => {
+        const cells = row.cells;
+        users.push({
+            id: parseInt(cells[0].textContent.trim()),
+            email: cells[1].textContent.trim(),
+            external_ip: cells[2].querySelector('.bg-secondary')?.textContent.trim() || '',
+            internal_ip: cells[2].querySelector('.bg-info')?.textContent.trim() || '',
+            port: parseInt(cells[3].textContent.trim()) || null,
+            registration_date: cells[4].textContent.trim(),
+            status: cells[5].textContent.trim(),
+            role: cells[6].textContent.trim()
+        });
+    });
+    
+    document.getElementById('usersJsonContent').textContent = JSON.stringify(users, null, 2);
+    const modal = new bootstrap.Modal(document.getElementById('usersJsonModal'));
+    modal.show();
+}
+
+function copyUsersJson() {
+    const jsonText = document.getElementById('usersJsonContent').textContent;
+    navigator.clipboard.writeText(jsonText).then(() => {
+        showToast('JSON скопирован в буфер обмена!', 'success');
+    });
+}
+
+function showToast(message, type = 'info') {
+    const toastEl = document.createElement('div');
+    toastEl.className = `toast align-items-center text-white bg-${type} border-0`;
+    toastEl.setAttribute('role', 'alert');
+    toastEl.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">${message}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    let container = document.querySelector('.toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+        document.body.appendChild(container);
+    }
+    container.appendChild(toastEl);
+    
+    const toast = new bootstrap.Toast(toastEl);
+    toast.show();
+    
+    toastEl.addEventListener('hidden.bs.toast', function () {
+        toastEl.remove();
+    });
+}
+</script>
+
+<style>
+.port-card {
+    transition: all 0.2s;
+    height: 100%;
+}
+.port-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+.port-card.border-3 {
+    border-width: 3px !important;
+}
+.port-number {
+    font-size: 1.2em;
+    margin-bottom: 5px;
+}
+.port-status {
+    min-height: 40px;
+}
+.table th[style*="cursor: pointer"]:hover {
+    background-color: #f8f9fa;
+}
+.progress-bar {
+    font-size: 0.8em;
+    font-weight: bold;
+}
+</style>
+{% endblock %}

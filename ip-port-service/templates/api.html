@@ -1,0 +1,535 @@
+{% extends "base.html" %}
+
+{% block title %}API Документация - IP & Port Service{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0"><i class="fas fa-code me-2"></i>API Документация</h2>
+            <span class="badge bg-dark">v1.0</span>
+        </div>
+        
+        <!-- Общая информация -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Общая информация</h5>
+            </div>
+            <div class="card-body">
+                <p>REST API для получения данных о пользователе и управлении сессиями.</p>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6><i class="fas fa-link me-2"></i>Базовый URL</h6>
+                                <code class="d-block p-2 bg-dark text-light rounded">
+                                    {{ url_for('index', _external=True) }}
+                                </code>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6><i class="fas fa-key me-2"></i>Аутентификация</h6>
+                                <p class="mb-0">Сессионные куки (через веб-интерфейс) или токен авторизации.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Эндпоинты -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-plug me-2"></i>Эндпоинты</h5>
+            </div>
+            <div class="card-body">
+                <!-- Получение данных пользователя -->
+                <div class="mb-5">
+                    <h5 class="border-bottom pb-2">
+                        <span class="badge bg-primary me-2">GET</span>
+                        /get_my_data
+                    </h5>
+                    <p>Возвращает данные текущего пользователя в формате JSON.</p>
+                    
+                    <h6 class="mt-3">Параметры запроса:</h6>
+                    <p>Нет параметров. Используется текущая сессия пользователя.</p>
+                    
+                    <h6 class="mt-3">Пример запроса:</h6>
+                    <div class="card bg-dark text-light">
+                        <div class="card-body">
+<pre><code># Используя curl
+curl -X GET \
+  "{{ url_for('get_my_data', _external=True) }}" \
+  -H "Cookie: session=&lt;ваша_сессия&gt;"
+
+# Используя Python requests
+import requests
+
+session = requests.Session()
+# Сначала авторизуйтесь
+session.post("{{ url_for('login', _external=True) }}", 
+             data={"email": "ваш@email.com", "password": "ваш_пароль"})
+# Затем получите данные
+response = session.get("{{ url_for('get_my_data', _external=True) }}")
+data = response.json()
+print(data)</code></pre>
+                        </div>
+                    </div>
+                    
+                    <h6 class="mt-3">Пример успешного ответа:</h6>
+                    <div class="card bg-dark text-light">
+                        <div class="card-body">
+<pre><code>{
+    "id": 1,
+    "email": "user@example.com",
+    "external_ip": "123.45.67.89",
+    "assigned_ip": "192.168.1.100",
+    "assigned_port": 9001,
+    "registration_date": "2024-01-13 15:30:00",
+    "is_active": true,
+    "is_admin": false,
+    "connection_string": "192.168.1.100:9001"
+}</code></pre>
+                        </div>
+                    </div>
+                    
+                    <h6 class="mt-3">Коды ответа:</h6>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Код</th>
+                                <th>Описание</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge bg-success">200</span></td>
+                                <td>Успешно. Возвращает JSON с данными пользователя.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-danger">401</span></td>
+                                <td>Не авторизован. Пользователь не вошел в систему.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-danger">403</span></td>
+                                <td>Доступ запрещен. Аккаунт деактивирован.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Авторизация -->
+                <div class="mb-5">
+                    <h5 class="border-bottom pb-2">
+                        <span class="badge bg-warning me-2">POST</span>
+                        /login
+                    </h5>
+                    <p>Авторизация пользователя. Создает сессию.</p>
+                    
+                    <h6 class="mt-3">Параметры запроса (form-data):</h6>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Параметр</th>
+                                <th>Тип</th>
+                                <th>Обязательный</th>
+                                <th>Описание</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>email</code></td>
+                                <td>string</td>
+                                <td>Да</td>
+                                <td>Email пользователя</td>
+                            </tr>
+                            <tr>
+                                <td><code>password</code></td>
+                                <td>string</td>
+                                <td>Да</td>
+                                <td>Пароль пользователя</td>
+                            </tr>
+                            <tr>
+                                <td><code>remember</code></td>
+                                <td>boolean</td>
+                                <td>Нет</td>
+                                <td>Запомнить пользователя</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <h6 class="mt-3">Пример запроса:</h6>
+                    <div class="card bg-dark text-light">
+                        <div class="card-body">
+<pre><code>curl -X POST \
+  "{{ url_for('login', _external=True) }}" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "email=user@example.com&password=secret&remember=true"</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Регистрация -->
+                <div class="mb-5">
+                    <h5 class="border-bottom pb-2">
+                        <span class="badge bg-info me-2">POST</span>
+                        /register
+                    </h5>
+                    <p>Регистрация нового пользователя.</p>
+                    
+                    <h6 class="mt-3">Параметры запроса (form-data):</h6>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Параметр</th>
+                                <th>Тип</th>
+                                <th>Обязательный</th>
+                                <th>Описание</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>email</code></td>
+                                <td>string</td>
+                                <td>Да</td>
+                                <td>Email пользователя</td>
+                            </tr>
+                            <tr>
+                                <td><code>password</code></td>
+                                <td>string</td>
+                                <td>Да</td>
+                                <td>Пароль (мин. 6 символов)</td>
+                            </tr>
+                            <tr>
+                                <td><code>external_ip</code></td>
+                                <td>string</td>
+                                <td>Да</td>
+                                <td>Внешний IP адрес</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <h6 class="mt-3">Пример ответа (успешная регистрация):</h6>
+                    <div class="card bg-dark text-light">
+                        <div class="card-body">
+<pre><code>{
+    "success": true,
+    "message": "Регистрация успешна!",
+    "user_id": 5,
+    "assigned_port": 9010,
+    "assigned_ip": "192.168.1.110"
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Примеры использования -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-laptop-code me-2"></i>Примеры использования</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- Python -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-dark text-white">
+                                <h6 class="mb-0"><i class="fab fa-python me-2"></i>Python</h6>
+                            </div>
+                            <div class="card-body">
+<pre><code>import requests
+import json
+
+class IPPortClient:
+    def __init__(self, base_url="{{ url_for('index', _external=True) }}"):
+        self.base_url = base_url
+        self.session = requests.Session()
+    
+    def login(self, email, password):
+        response = self.session.post(
+            f"{self.base_url}/login",
+            data={"email": email, "password": password}
+        )
+        return response.status_code == 200
+    
+    def get_my_data(self):
+        response = self.session.get(f"{self.base_url}/get_my_data")
+        if response.status_code == 200:
+            return response.json()
+        return None
+    
+    def register(self, email, password, external_ip):
+        response = self.session.post(
+            f"{self.base_url}/register",
+            data={
+                "email": email,
+                "password": password,
+                "external_ip": external_ip
+            }
+        )
+        return response.json()
+
+# Использование
+client = IPPortClient()
+if client.login("user@example.com", "password"):
+    data = client.get_my_data()
+    print(f"IP: {data['assigned_ip']}")
+    print(f"Port: {data['assigned_port']}")</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- JavaScript -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-dark text-white">
+                                <h6 class="mb-0"><i class="fab fa-js me-2"></i>JavaScript</h6>
+                            </div>
+                            <div class="card-body">
+<pre><code>class IPPortClient {
+    constructor(baseUrl = "{{ url_for('index', _external=True) }}") {
+        this.baseUrl = baseUrl;
+    }
+    
+    async login(email, password) {
+        const formData = new FormData();
+        formData.append('email', email);
+        formData.append('password', password);
+        
+        const response = await fetch(`${this.baseUrl}/login`, {
+            method: 'POST',
+            body: formData,
+            credentials: 'include'
+        });
+        
+        return response.ok;
+    }
+    
+    async getMyData() {
+        const response = await fetch(`${this.baseUrl}/get_my_data`, {
+            credentials: 'include'
+        });
+        
+        if (response.ok) {
+            return await response.json();
+        }
+        return null;
+    }
+    
+    async register(email, password, externalIp) {
+        const formData = new FormData();
+        formData.append('email', email);
+        formData.append('password', password);
+        formData.append('external_ip', externalIp);
+        
+        const response = await fetch(`${this.baseUrl}/register`, {
+            method: 'POST',
+            body: formData
+        });
+        
+        return await response.json();
+    }
+}
+
+// Использование
+const client = new IPPortClient();
+client.login("user@example.com", "password")
+    .then(async (success) => {
+        if (success) {
+            const data = await client.getMyData();
+            console.log(`IP: ${data.assigned_ip}`);
+            console.log(`Port: ${data.assigned_port}`);
+        }
+    });</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Bash/Curl -->
+                <div class="card mt-4">
+                    <div class="card-header bg-dark text-white">
+                        <h6 class="mb-0"><i class="fas fa-terminal me-2"></i>Bash / Curl</h6>
+                    </div>
+                    <div class="card-body">
+<pre><code>#!/bin/bash
+
+# Конфигурация
+BASE_URL="{{ url_for('index', _external=True) }}"
+EMAIL="user@example.com"
+PASSWORD="password123"
+
+# Функция для сохранения сессии
+SESSION_FILE=".session_cookie"
+
+# Авторизация и сохранение сессии
+login() {
+    curl -X POST "$BASE_URL/login" \
+         -c $SESSION_FILE \
+         -d "email=$EMAIL&password=$PASSWORD" \
+         -s -o /dev/null
+}
+
+# Получение данных пользователя
+get_data() {
+    curl -X GET "$BASE_URL/get_my_data" \
+         -b $SESSION_FILE \
+         -H "Accept: application/json"
+}
+
+# Основной скрипт
+echo "Авторизация..."
+login
+
+echo -e "\nПолучение данных:"
+get_data | python3 -m json.tool
+
+# Очистка
+rm -f $SESSION_FILE</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Тестирование API -->
+        <div class="card shadow">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0"><i class="fas fa-vial me-2"></i>Тестирование API</h5>
+            </div>
+            <div class="card-body">
+                <p>Протестируйте API прямо здесь:</p>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Тестовый запрос:</label>
+                            <select class="form-select" id="apiEndpoint">
+                                <option value="get_my_data">GET /get_my_data</option>
+                                <option value="login">POST /login</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Метод:</label>
+                            <div id="methodBadge" class="badge bg-primary fs-6">GET</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="loginForm" style="display: none;">
+                    <div class="mb-3">
+                        <label class="form-label">Email:</label>
+                        <input type="email" class="form-control" id="testEmail" 
+                               value="admin@example.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Пароль:</label>
+                        <input type="password" class="form-control" id="testPassword" 
+                               value="admin123">
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="testApiCall()">
+                    <i class="fas fa-play me-2"></i>Выполнить запрос
+                </button>
+                
+                <div class="mt-4" id="apiTestResult" style="display: none;">
+                    <h6>Результат:</h6>
+                    <div class="card bg-dark text-light">
+                        <div class="card-body">
+                            <pre id="apiResultContent" class="mb-0"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const apiEndpoint = document.getElementById('apiEndpoint');
+    const methodBadge = document.getElementById('methodBadge');
+    const loginForm = document.getElementById('loginForm');
+    
+    apiEndpoint.addEventListener('change', function() {
+        if (this.value === 'login') {
+            methodBadge.textContent = 'POST';
+            methodBadge.className = 'badge bg-warning fs-6';
+            loginForm.style.display = 'block';
+        } else {
+            methodBadge.textContent = 'GET';
+            methodBadge.className = 'badge bg-primary fs-6';
+            loginForm.style.display = 'none';
+        }
+    });
+});
+
+async function testApiCall() {
+    const endpoint = document.getElementById('apiEndpoint').value;
+    const resultDiv = document.getElementById('apiTestResult');
+    const resultContent = document.getElementById('apiResultContent');
+    
+    resultDiv.style.display = 'block';
+    resultContent.textContent = 'Выполнение запроса...';
+    
+    try {
+        if (endpoint === 'get_my_data') {
+            const response = await fetch("{{ url_for('get_my_data', _external=True) }}", {
+                credentials: 'include'
+            });
+            const data = await response.json();
+            resultContent.textContent = JSON.stringify(data, null, 2);
+        } else if (endpoint === 'login') {
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            
+            const formData = new FormData();
+            formData.append('email', email);
+            formData.append('password', password);
+            
+            const response = await fetch("{{ url_for('login', _external=True) }}", {
+                method: 'POST',
+                body: formData,
+                credentials: 'include'
+            });
+            
+            if (response.ok) {
+                resultContent.textContent = 'Авторизация успешна! Сессия создана.';
+            } else {
+                resultContent.textContent = `Ошибка: ${response.status} ${response.statusText}`;
+            }
+        }
+    } catch (error) {
+        resultContent.textContent = `Ошибка: ${error.message}`;
+    }
+}
+</script>
+
+<style>
+pre {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 15px;
+    overflow-x: auto;
+}
+code {
+    color: #d63384;
+    font-family: 'Courier New', monospace;
+}
+.card pre {
+    margin-bottom: 0;
+}
+.table th {
+    background-color: #f8f9fa;
+}
+</style>
+{% endblock %}

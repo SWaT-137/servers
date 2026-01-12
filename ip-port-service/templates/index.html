@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - IP & Port Service{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-primary mb-3">
+                <i class="fas fa-server me-3"></i>Сервис выдачи IP и портов
+            </h1>
+            <p class="lead text-muted">
+                Автоматическая система регистрации и управления сетевыми ресурсами
+            </p>
+        </div>
+
+        <div class="row mb-5">
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-primary">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user-plus fa-3x text-primary mb-3"></i>
+                        <h4 class="card-title">Быстрая регистрация</h4>
+                        <p class="card-text">Зарегистрируйтесь за 1 минуту, указав email, пароль и внешний IP адрес</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-success">
+                    <div class="card-body text-center">
+                        <i class="fas fa-network-wired fa-3x text-success mb-3"></i>
+                        <h4 class="card-title">Автоматическая выдача</h4>
+                        <p class="card-text">Получите уникальный внутренний IP и порт сразу после регистрации</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-info">
+                    <div class="card-body text-center">
+                        <i class="fas fa-code fa-3x text-info mb-3"></i>
+                        <h4 class="card-title">API доступ</h4>
+                        <p class="card-text">Получайте свои данные в формате JSON через API для интеграции с системами</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-lg">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-play-circle me-2"></i>Как начать работу?</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="text-primary">Для пользователей:</h5>
+                        <ol class="list-group list-group-numbered mb-4">
+                            <li class="list-group-item border-0">Зарегистрируйтесь на сайте</li>
+                            <li class="list-group-item border-0">Укажите ваш внешний IP адрес</li>
+                            <li class="list-group-item border-0">Получите уникальный порт и внутренний IP</li>
+                            <li class="list-group-item border-0">Используйте их для своих проектов</li>
+                        </ol>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="text-primary">Для администраторов:</h5>
+                        <ul class="list-group mb-4">
+                            <li class="list-group-item border-0">
+                                <i class="fas fa-check-circle text-success me-2"></i>Управление пользователями
+                            </li>
+                            <li class="list-group-item border-0">
+                                <i class="fas fa-check-circle text-success me-2"></i>Просмотр статистики
+                            </li>
+                            <li class="list-group-item border-0">
+                                <i class="fas fa-check-circle text-success me-2"></i>Управление пулом портов
+                            </li>
+                            <li class="list-group-item border-0">
+                                <i class="fas fa-check-circle text-success me-2"></i>Активация/деактивация аккаунтов
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    {% if not current_user.is_authenticated %}
+                    <div class="d-grid gap-2 d-md-block">
+                        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-md-3 mb-2">
+                            <i class="fas fa-user-plus me-2"></i>Начать регистрацию
+                        </a>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg mb-2">
+                            <i class="fas fa-sign-in-alt me-2"></i>Войти в систему
+                        </a>
+                    </div>
+                    <p class="text-muted mt-3">
+                        Демо доступ: admin@example.com / admin123
+                    </p>
+                    {% else %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-success btn-lg">
+                        <i class="fas fa-tachometer-alt me-2"></i>Перейти в личный кабинет
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-info-circle me-2"></i>Техническая информация</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Диапазон портов:</h6>
+                        <div class="alert alert-info py-2">
+                            <i class="fas fa-port me-2"></i><strong>9000 - 9999</strong> (1000 портов)
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Диапазон IP адресов:</h6>
+                        <div class="alert alert-info py-2">
+                            <i class="fas fa-ip me-2"></i><strong>192.168.1.1 - 192.168.1.254</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

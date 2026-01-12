@@ -1,0 +1,15 @@
+{
+  "app": {
+    "name": "ip-port-service",
+    "description": "IP and Port Management System",
+    "repository": "https://github.com/ваш-username/ваш-репозиторий",
+    "keywords": ["flask", "python", "port-management", "network"]
+  },
+  "build": {
+    "type": "python",
+    "command": "pip install -r requirements.txt"
+  },
+  "start": {
+    "command": "python app.py"
+  }
+}

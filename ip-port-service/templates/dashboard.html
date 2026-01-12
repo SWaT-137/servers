@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+
+{% block title %}Личный кабинет - IP & Port Service{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Карточка с данными пользователя -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="fas fa-id-card me-2"></i>Ваши данные</h4>
+                <span class="badge bg-light text-primary">ID: {{ user.id }}</span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <tbody>
+                            <tr>
+                                <th width="30%"><i class="fas fa-envelope me-2"></i>Email:</th>
+                                <td>{{ user.email }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-globe me-2"></i>Ваш внешний IP:</th>
+                                <td>
+                                    <span class="badge bg-info">{{ user.external_ip }}</span>
+                                    <button class="btn btn-sm btn-outline-secondary ms-2" onclick="copyToClipboard('{{ user.external_ip }}')">
+                                        <i class="fas fa-copy"></i> Копировать
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-network-wired me-2"></i>Выданный внутренний IP:</th>
+                                <td>
+                                    {% if user.assigned_ip %}
+                                        <span class="badge bg-success fs-6">{{ user.assigned_ip }}</span>
+                                        <button class="btn btn-sm btn-outline-success ms-2" onclick="copyToClipboard('{{ user.assigned_ip }}')">
+                                            <i class="fas fa-copy"></i> Копировать
+                                        </button>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Ожидание назначения</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-plug me-2"></i>Выданный порт:</th>
+                                <td>
+                                    {% if user.assigned_port %}
+                                        <span class="badge bg-primary fs-6">{{ user.assigned_port }}</span>
+                                        <button class="btn btn-sm btn-outline-primary ms-2" onclick="copyToClipboard('{{ user.assigned_port }}')">
+                                            <i class="fas fa-copy"></i> Копировать
+                                        </button>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Ожидание назначения</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-calendar-alt me-2"></i>Дата регистрации:</th>
+                                <td>{{ user.registration_date.strftime('%d.%m.%Y %H:%M') }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-user-shield me-2"></i>Статус аккаунта:</th>
+                                <td>
+                                    {% if user.is_active %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check-circle me-1"></i>Активен
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-times-circle me-1"></i>Неактивен
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-user-tag me-2"></i>Роль:</th>
+                                <td>
+                                    {% if user.is_admin %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-crown me-1"></i>Администратор
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">
+                                            <i class="fas fa-user me-1"></i>Пользователь
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Инструкция по использованию -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-book me-2"></i>Инструкция по использованию</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-terminal me-2"></i>Подключение к серверу:</h6>
+                    <code id="connectionString">
+                        {{ user.assigned_ip }}:{{ user.assigned_port }}
+                    </code>
+                    <button class="btn btn-sm btn-success ms-2" onclick="copyToClipboard('{{ user.assigned_ip }}:{{ user.assigned_port }}')">
+                        <i class="fas fa-copy"></i> Копировать
+                    </button>
+                </div>
+                
+                <h6 class="mt-4"><i class="fas fa-cogs me-2"></i>Примеры использования:</h6>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <small><i class="fas fa-code me-1"></i>Python пример:</small>
+                            </div>
+                            <div class="card-body">
+                                <pre class="mb-0"><code>import socket
+
+client = socket.socket()
+client.connect(("{{ user.assigned_ip }}", {{ user.assigned_port }}))
+print("Подключено!")</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <small><i class="fab fa-node-js me-1"></i>Node.js пример:</small>
+                            </div>
+                            <div class="card-body">
+                                <pre class="mb-0"><code>const net = require('net');
+
+const client = net.createConnection({
+    host: "{{ user.assigned_ip }}",
+    port: {{ user.assigned_port }}
+});</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Боковая панель -->
+    <div class="col-lg-4">
+        <!-- Быстрые действия -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Быстрые действия</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('get_my_data') }}" target="_blank" class="btn btn-outline-primary">
+                        <i class="fas fa-code me-2"></i>Получить данные в JSON
+                    </a>
+                    <a href="{{ url_for('api_docs') }}" class="btn btn-outline-info">
+                        <i class="fas fa-book me-2"></i>API документация
+                    </a>
+                    {% if user.is_admin %}
+                    <a href="{{ url_for('admin') }}" class="btn btn-warning">
+                        <i class="fas fa-cogs me-2"></i>Админ-панель
+                    </a>
+                    {% endif %}
+                    <button class="btn btn-outline-success" onclick="showAllData()">
+                        <i class="fas fa-eye me-2"></i>Показать все данные
+                    </button>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">
+                        <i class="fas fa-sign-out-alt me-2"></i>Выйти
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Статистика -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Ваша статистика</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Дней с регистрации:
+                        <span class="badge bg-primary rounded-pill" id="daysSinceReg"></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Порт занят:
+                        <span class="badge bg-success rounded-pill">
+                            {% if user.assigned_port %}Да{% else %}Нет{% endif %}
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Аккаунт активен:
+                        <span class="badge {% if user.is_active %}bg-success{% else %}bg-danger{% endif %} rounded-pill">
+                            {% if user.is_active %}Да{% else %}Нет{% endif %}
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- API информация -->
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-rocket me-2"></i>API доступ</h5>
+            </div>
+            <div class="card-body">
+                <p>Получите свои данные в формате JSON:</p>
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control" value="{{ url_for('get_my_data', _external=True) }}" readonly id="apiUrl">
+                    <button class="btn btn-primary" type="button" onclick="copyToClipboard('{{ url_for('get_my_data', _external=True) }}')">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+                <button class="btn btn-outline-dark w-100 mb-2" onclick="testApi()">
+                    <i class="fas fa-play me-2"></i>Протестировать API
+                </button>
+                <div id="apiResult" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно со всеми данными -->
+<div class="modal fade" id="allDataModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-database me-2"></i>Все данные пользователя</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <pre id="userDataJson" class="bg-dark text-light p-3 rounded"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" class="btn btn-primary" onclick="copyToClipboard(document.getElementById('userDataJson').textContent)">
+                    <i class="fas fa-copy me-2"></i>Копировать JSON
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Расчет дней с регистрации
+    const regDate = new Date("{{ user.registration_date.isoformat() }}");
+    const today = new Date();
+    const diffTime = Math.abs(today - regDate);
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    document.getElementById('daysSinceReg').textContent = diffDays;
+});
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        // Показать уведомление
+        showToast('Скопировано в буфер обмена!', 'success');
+    }, function(err) {
+        console.error('Ошибка копирования: ', err);
+        showToast('Ошибка копирования!', 'danger');
+    });
+}
+
+function showAllData() {
+    const userData = {
+        id: {{ user.id }},
+        email: "{{ user.email }}",
+        external_ip: "{{ user.external_ip }}",
+        assigned_ip: "{{ user.assigned_ip }}",
+        assigned_port: {{ user.assigned_port }},
+        registration_date: "{{ user.registration_date.strftime('%Y-%m-%d %H:%M:%S') }}",
+        is_active: {{ user.is_active|lower }},
+        is_admin: {{ user.is_admin|lower }},
+        connection_string: "{{ user.assigned_ip }}:{{ user.assigned_port }}"
+    };
+    
+    document.getElementById('userDataJson').textContent = JSON.stringify(userData, null, 2);
+    const modal = new bootstrap.Modal(document.getElementById('allDataModal'));
+    modal.show();
+}
+
+function testApi() {
+    const apiUrl = document.getElementById('apiUrl').value;
+    const resultDiv = document.getElementById('apiResult');
+    
+    resultDiv.innerHTML = '<div class="alert alert-info"><i class="fas fa-spinner fa-spin me-2"></i>Запрос к API...</div>';
+    resultDiv.style.display = 'block';
+    
+    fetch(apiUrl)
+        .then(response => response.json())
+        .then(data => {
+            resultDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-check-circle me-2"></i>Успешно!</h6>
+                    <pre class="mb-0 mt-2">${JSON.stringify(data, null, 2)}</pre>
+                </div>
+            `;
+        })
+        .catch(error => {
+            resultDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <h6><i class="fas fa-exclamation-circle me-2"></i>Ошибка!</h6>
+                    <p class="mb-0">${error.message}</p>
+                </div>
+            `;
+        });
+}
+
+function showToast(message, type = 'info') {
+    // Создаем toast элемент
+    const toastEl = document.createElement('div');
+    toastEl.className = `toast align-items-center text-white bg-${type} border-0`;
+    toastEl.setAttribute('role', 'alert');
+    toastEl.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                ${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    // Добавляем в контейнер
+    let container = document.querySelector('.toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+        document.body.appendChild(container);
+    }
+    container.appendChild(toastEl);
+    
+    // Показываем toast
+    const toast = new bootstrap.Toast(toastEl);
+    toast.show();
+    
+    // Удаляем после скрытия
+    toastEl.addEventListener('hidden.bs.toast', function () {
+        toastEl.remove();
+    });
+}
+</script>
+
+<style>
+.toast-container {
+    z-index: 9999;
+}
+pre code {
+    font-size: 0.9em;
+}
+.table th {
+    background-color: #f8f9fa;
+}
+</style>
+{% endblock %}
